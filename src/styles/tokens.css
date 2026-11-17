@@ -1,0 +1,43 @@
+:root {
+  /* 60% Dominant: Luxury Dark Canvas */
+  --color-background: #141218;
+  --color-surface: #1B1820;
+  --color-surface-elevated: #302936;
+  --color-surface-plum: #251F2A;
+
+  /* 30% Secondary: Glass & Atmosphere */
+  --color-glass: rgba(255, 255, 255, 0.06);
+  --color-glass-light: rgba(255, 255, 255, 0.09);
+  --color-glass-dark: rgba(20, 18, 24, 0.75);
+  --color-glass-border: rgba(255, 255, 255, 0.12);
+  --color-glass-border-accent: rgba(198, 163, 106, 0.35);
+
+  /* 10% Accent: Champagne Gold */
+  --color-primary: #C6A36A;
+  --color-primary-hover: #D8B982;
+  --color-primary-light: #E5D0AD;
+  --color-primary-subtle: rgba(198, 163, 106, 0.15);
+
+  /* Typography Colors */
+  --color-text-primary: #F3EEE7;
+  --color-text-secondary: #B8B0AA;
+  --color-text-muted: #7A736E;
+
+  /* Status Tokens */
+  --color-success: #3FAF82;
+  --color-error: #D96B70;
+  --color-warning: #D8A65D;
+
+  /* Glass Dimensions */
+  --glass-blur: 10px;
+  --glass-blur-heavy: 24px;
+  --radius-card: 20px;
+  --radius-button: 12px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-glass-sm: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --shadow-glass-md: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --shadow-glass-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+  --shadow-gold-glow: 0 0 25px rgba(198, 163, 106, 0.25);
+}
