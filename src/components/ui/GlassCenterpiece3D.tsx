@@ -1,20 +1,26 @@
-import React, { Suspense, useRef, useState, useEffect } from 'react';
+import React, { Suspense, useRef, useState, useEffect, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, MeshTransmissionMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 
-// Procedural Holographic Glass Core
-const HolographicGlassCore: React.FC<{ isMobile: boolean }> = ({ isMobile }) => {
-  const outerRingRef = useRef<THREE.Group>(null);
-  const innerPolyRef = useRef<THREE.Mesh>(null);
+// NEXORA QUANTUM CORE — Holographic Translucent Crystal Sphere
+const QuantumCore: React.FC<{ isMobile: boolean }> = ({ isMobile }) => {
+  const coreGroupRef = useRef<THREE.Group>(null);
+  const outerSphereRef = useRef<THREE.Mesh>(null);
+  const innerNucleusRef = useRef<THREE.Mesh>(null);
+  const innerLatticeRef = useRef<THREE.Mesh>(null);
+  const orbit1Ref = useRef<THREE.Group>(null);
+  const orbit2Ref = useRef<THREE.Group>(null);
+  const orbit3Ref = useRef<THREE.Group>(null);
+  const satelliteRef = useRef<THREE.Mesh>(null);
   const particlesRef = useRef<THREE.Points>(null);
 
-  // Procedural constellation particles (60 on mobile, 180 on desktop for tight performance budget)
-  const particleCount = isMobile ? 60 : 180;
-  const particlePositions = React.useMemo(() => {
+  // Delicate spatial particles (80 on mobile, 160 on desktop)
+  const particleCount = isMobile ? 80 : 160;
+  const particlePositions = useMemo(() => {
     const pos = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      const radius = 2.2 + Math.random() * 2.5;
+      const radius = 2.0 + Math.random() * 2.2;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(Math.random() * 2 - 1);
       pos[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
@@ -24,76 +30,204 @@ const HolographicGlassCore: React.FC<{ isMobile: boolean }> = ({ isMobile }) => 
     return pos;
   }, [particleCount]);
 
-  // Frame animation loop with gentle continuous rotation
-  useFrame((_, delta) => {
-    if (innerPolyRef.current) {
-      innerPolyRef.current.rotation.x += delta * 0.18;
-      innerPolyRef.current.rotation.y += delta * 0.25;
+  // Frame animation loop with gentle continuous rotation and cursor parallax
+  useFrame((state, delta) => {
+    const time = state.clock.getElapsedTime();
+
+    // 1. Subtle pointer parallax tilting
+    if (coreGroupRef.current) {
+      const targetRotationX = state.pointer.y * 0.25;
+      const targetRotationY = state.pointer.x * 0.35;
+      coreGroupRef.current.rotation.x = THREE.MathUtils.lerp(
+        coreGroupRef.current.rotation.x,
+        targetRotationX,
+        0.05
+      );
+      coreGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+        coreGroupRef.current.rotation.y,
+        targetRotationY,
+        0.05
+      );
     }
-    if (outerRingRef.current) {
-      outerRingRef.current.rotation.z -= delta * 0.12;
-      outerRingRef.current.rotation.x += delta * 0.08;
+
+    // 2. Outer Crystal Shell slow rotation
+    if (outerSphereRef.current) {
+      outerSphereRef.current.rotation.y += delta * 0.12;
+      outerSphereRef.current.rotation.x += delta * 0.06;
     }
+
+    // 3. Inner Nucleus breathing pulse
+    if (innerNucleusRef.current) {
+      const pulse = 1.0 + Math.sin(time * 2.2) * 0.05;
+      innerNucleusRef.current.scale.set(pulse, pulse, pulse);
+      innerNucleusRef.current.rotation.y -= delta * 0.2;
+    }
+
+    // 4. Inner Lattice counter-rotation
+    if (innerLatticeRef.current) {
+      innerLatticeRef.current.rotation.x += delta * 0.15;
+      innerLatticeRef.current.rotation.z += delta * 0.18;
+    }
+
+    // 5. Orbital system movements (3 distinct orbits)
+    if (orbit1Ref.current) {
+      orbit1Ref.current.rotation.z += delta * 0.14;
+      orbit1Ref.current.rotation.x += delta * 0.08;
+    }
+    if (orbit2Ref.current) {
+      orbit2Ref.current.rotation.z -= delta * 0.10;
+      orbit2Ref.current.rotation.y += delta * 0.07;
+    }
+    if (orbit3Ref.current) {
+      orbit3Ref.current.rotation.y += delta * 0.22;
+      orbit3Ref.current.rotation.x -= delta * 0.12;
+    }
+
+    // 6. Orbit 3 Satellite bead revolution
+    if (satelliteRef.current) {
+      const satAngle = time * 0.9;
+      const satRadius = 1.95;
+      satelliteRef.current.position.x = Math.cos(satAngle) * satRadius;
+      satelliteRef.current.position.y = Math.sin(satAngle) * Math.sin(Math.PI / 4) * satRadius;
+      satelliteRef.current.position.z = Math.sin(satAngle) * Math.cos(Math.PI / 4) * satRadius;
+    }
+
+    // 7. Spatial particles gentle rotation
     if (particlesRef.current) {
-      particlesRef.current.rotation.y += delta * 0.04;
+      particlesRef.current.rotation.y += delta * 0.03;
     }
   });
 
   return (
-    <group>
-      {/* Ambient floating physics */}
-      <Float speed={1.5} rotationIntensity={0.6} floatIntensity={1.2}>
-        {/* Core Holographic Prismatic Icosahedron */}
-        <mesh ref={innerPolyRef} scale={isMobile ? 1.2 : 1.55}>
-          <icosahedronGeometry args={[1, 1]} />
+    <group ref={coreGroupRef}>
+      {/* Floating physical suspension */}
+      <Float speed={1.8} rotationIntensity={0.4} floatIntensity={0.8}>
+        {/* Layer 1: Outer Translucent Crystal Shell (Ultra-smooth 64x64 Sphere) */}
+        <mesh ref={outerSphereRef} scale={isMobile ? 1.25 : 1.5}>
+          <sphereGeometry args={[1.0, 64, 64]} />
           <MeshTransmissionMaterial
             backside
-            samples={isMobile ? 3 : 6}
+            samples={isMobile ? 4 : 8}
             resolution={isMobile ? 256 : 512}
-            transmission={0.92}
-            roughness={0.12}
-            thickness={1.4}
-            ior={1.45}
-            chromaticAberration={0.08}
-            anisotropy={0.3}
-            distortion={0.2}
-            distortionScale={0.3}
-            temporalDistortion={0.1}
-            color="#E5D0AD"
-            attenuationColor="#302936"
-            attenuationDistance={1.2}
+            transmission={0.96}
+            roughness={0.06}
+            thickness={1.6}
+            ior={1.52}
+            chromaticAberration={0.06}
+            anisotropy={0.25}
+            distortion={0.15}
+            distortionScale={0.25}
+            temporalDistortion={0.08}
+            color="#FFFFFF"
+            attenuationColor="#F3EEE7"
+            attenuationDistance={3.0}
+            clearcoat={1.0}
+            clearcoatRoughness={0.04}
+            reflectivity={0.65}
           />
         </mesh>
 
-        {/* Outer Champagne Gold Orbital Ring 1 */}
-        <group ref={outerRingRef}>
-          <mesh rotation={[Math.PI / 3, 0, 0]}>
-            <torusGeometry args={[2.3, 0.02, 16, 100]} />
+        {/* Layer 2: Inner Illuminated Spherical Nucleus (The Champagne Energy Core) */}
+        <group scale={isMobile ? 1.25 : 1.5}>
+          <mesh ref={innerNucleusRef}>
+            <sphereGeometry args={[0.48, 32, 32]} />
             <meshStandardMaterial
               color="#C6A36A"
-              emissive="#C6A36A"
-              emissiveIntensity={0.4}
-              metalness={0.9}
+              emissive="#D8B982"
+              emissiveIntensity={2.8}
               roughness={0.2}
-              transparent
-              opacity={0.8}
+              metalness={0.8}
             />
           </mesh>
-          <mesh rotation={[-Math.PI / 4, Math.PI / 4, 0]}>
-            <torusGeometry args={[2.8, 0.015, 16, 100]} />
-            <meshStandardMaterial
-              color="#D8B982"
-              emissive="#D8B982"
-              emissiveIntensity={0.3}
-              metalness={0.85}
-              roughness={0.25}
+
+          {/* Internal Radiating Point Light from Nucleus */}
+          <pointLight color="#D8B982" intensity={3.5} distance={4.5} decay={2} />
+
+          {/* Translucent Energy Aura Shell around Nucleus */}
+          <mesh>
+            <sphereGeometry args={[0.72, 32, 32]} />
+            <meshBasicMaterial
+              color="#C6A36A"
               transparent
-              opacity={0.55}
+              opacity={0.22}
+              blending={THREE.AdditiveBlending}
+              side={THREE.BackSide}
+            />
+          </mesh>
+
+          {/* Subtle Inner Geometrical Filament/Lattice */}
+          <mesh ref={innerLatticeRef}>
+            <icosahedronGeometry args={[0.82, 1]} />
+            <meshStandardMaterial
+              wireframe
+              color="#D8B982"
+              emissive="#C6A36A"
+              emissiveIntensity={0.8}
+              transparent
+              opacity={0.35}
             />
           </mesh>
         </group>
 
-        {/* Surrounding Ambient Particle Constellation */}
+        {/* Layer 3: Three Sophisticated Orbital Elements */}
+        {/* Orbit 1: Thin Champagne-Gold Primary Orbit */}
+        <group ref={orbit1Ref} rotation={[Math.PI / 3, 0.25, 0]}>
+          <mesh>
+            <torusGeometry args={[2.35, 0.016, 24, 128]} />
+            <meshStandardMaterial
+              color="#C6A36A"
+              emissive="#C6A36A"
+              emissiveIntensity={0.6}
+              metalness={0.95}
+              roughness={0.15}
+              transparent
+              opacity={0.85}
+            />
+          </mesh>
+        </group>
+
+        {/* Orbit 2: Subtle Secondary Wide Orbit */}
+        <group ref={orbit2Ref} rotation={[-Math.PI / 3.5, 0.45, 0.2]}>
+          <mesh>
+            <torusGeometry args={[2.8, 0.012, 24, 128]} />
+            <meshStandardMaterial
+              color="#D8B982"
+              emissive="#D8B982"
+              emissiveIntensity={0.35}
+              metalness={0.9}
+              roughness={0.2}
+              transparent
+              opacity={0.6}
+            />
+          </mesh>
+        </group>
+
+        {/* Orbit 3: Illuminated Accent Orbit with Revolving Satellite Bead */}
+        <group ref={orbit3Ref} rotation={[0.4, -0.6, 0.3]}>
+          <mesh>
+            <torusGeometry args={[1.95, 0.009, 24, 128]} />
+            <meshStandardMaterial
+              color="#E5D0AD"
+              emissive="#E5D0AD"
+              emissiveIntensity={0.5}
+              metalness={0.85}
+              roughness={0.25}
+              transparent
+              opacity={0.5}
+            />
+          </mesh>
+          {/* Revolving Satellite Bead */}
+          <mesh ref={satelliteRef}>
+            <sphereGeometry args={[0.05, 16, 16]} />
+            <meshStandardMaterial
+              color="#FFFFFF"
+              emissive="#FFF7EB"
+              emissiveIntensity={3.0}
+            />
+          </mesh>
+        </group>
+
+        {/* Layer 4: Delicate Spatial Particles (Luminous Champagne Constellation) */}
         <points ref={particlesRef}>
           <bufferGeometry>
             <bufferAttribute
@@ -104,26 +238,31 @@ const HolographicGlassCore: React.FC<{ isMobile: boolean }> = ({ isMobile }) => 
             />
           </bufferGeometry>
           <pointsMaterial
-            size={0.045}
+            size={0.042}
             color="#D8B982"
             transparent
-            opacity={0.75}
+            opacity={0.8}
             sizeAttenuation
             blending={THREE.AdditiveBlending}
           />
         </points>
       </Float>
 
-      {/* Lighting Architecture: Warm Champagne & Smoked Plum Ambient Lights */}
-      <ambientLight intensity={0.65} color="#F3EEE7" />
-      <pointLight position={[10, 10, 10]} intensity={1.8} color="#E5D0AD" />
-      <pointLight position={[-10, -10, -5]} intensity={1.2} color="#302936" />
+      {/* Layer 5: Strategic Lighting Architecture (Key, Back, Fill, Ambient) */}
+      <ambientLight intensity={0.8} color="#F3EEE7" />
+      {/* Frontal Warm Key Light */}
+      <pointLight position={[6, 8, 6]} intensity={3.0} color="#FFF7EB" />
+      {/* Dramatic Backlight / Rim Light catching crystal edges */}
+      <pointLight position={[-7, -4, -6]} intensity={2.6} color="#C6A36A" />
+      {/* Soft Bottom-Up Fill Light */}
+      <pointLight position={[0, -6, 4]} intensity={1.2} color="#E5D0AD" />
+      {/* Subtle Directional Specular Spark */}
       <spotLight
-        position={[0, 8, 4]}
-        angle={0.4}
+        position={[2, 10, 5]}
+        angle={0.45}
         penumbra={1}
-        intensity={2.5}
-        color="#C6A36A"
+        intensity={3.2}
+        color="#FFFFFF"
       />
     </group>
   );
@@ -133,11 +272,12 @@ const HolographicGlassCore: React.FC<{ isMobile: boolean }> = ({ isMobile }) => 
 const FallbackCenterpiece: React.FC = () => (
   <div className="relative w-full h-full flex items-center justify-center">
     {/* Concentric rotating glowing glass rings */}
-    <div className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border border-champagne/30 animate-[spin_24s_linear_infinite] shadow-gold-glow" />
-    <div className="absolute w-48 h-48 sm:w-60 sm:h-60 rounded-full border border-dashed border-champagne/40 animate-[spin_16s_linear_infinite_reverse]" />
-    {/* Inner translucent glass crystal polygon */}
-    <div className="relative z-10 w-32 h-32 sm:w-40 sm:h-40 rounded-3xl glass-panel-accent flex items-center justify-center rotate-45 shadow-gold-glow-lg border border-champagne/50">
-      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-champagne to-surface-elevated opacity-70 animate-pulse" />
+    <div className="absolute w-72 h-72 sm:w-88 sm:h-88 rounded-full border border-champagne/35 animate-[spin_24s_linear_infinite] shadow-gold-glow" />
+    <div className="absolute w-56 h-56 sm:w-68 sm:h-68 rounded-full border border-dashed border-champagne/45 animate-[spin_16s_linear_infinite_reverse]" />
+    <div className="absolute w-40 h-40 sm:w-52 sm:h-52 rounded-full border border-champagne/25 animate-pulse-subtle" />
+    {/* Inner illuminated spherical nucleus */}
+    <div className="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-full glass-panel-accent flex items-center justify-center shadow-gold-glow-lg border border-champagne/60 backdrop-blur-heavy">
+      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-champagne via-champagne-light to-champagne shadow-gold-glow animate-pulse" />
     </div>
   </div>
 );
@@ -186,12 +326,12 @@ export const GlassCenterpiece3D: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[380px] sm:h-[460px] md:h-[540px] lg:h-[600px] flex items-center justify-center select-none pointer-events-none"
+      className="relative w-full h-[380px] sm:h-[460px] md:h-[540px] lg:h-[600px] flex items-center justify-center select-none"
     >
-      {/* Ambient background blur backing */}
+      {/* Atmospheric depth aura backing */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-champagne/10 blur-[90px] animate-pulse-subtle" />
-        <div className="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-surface-elevated/80 blur-[80px]" />
+        <div className="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-champagne/15 blur-[100px] animate-pulse-subtle" />
+        <div className="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-surface-elevated/70 blur-[90px]" />
       </div>
 
       {hasWebGL ? (
@@ -199,7 +339,7 @@ export const GlassCenterpiece3D: React.FC = () => {
           <Canvas
             frameloop={isVisible ? 'always' : 'never'}
             dpr={[1, Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 1.5)]}
-            camera={{ position: [0, 0, 5.8], fov: 45 }}
+            camera={{ position: [0, 0, 5.6], fov: 45 }}
             gl={{
               antialias: true,
               powerPreference: 'high-performance',
@@ -207,7 +347,7 @@ export const GlassCenterpiece3D: React.FC = () => {
             }}
             className="w-full h-full relative z-10"
           >
-            <HolographicGlassCore isMobile={isMobile} />
+            <QuantumCore isMobile={isMobile} />
           </Canvas>
         </Suspense>
       ) : (

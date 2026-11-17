@@ -7,23 +7,40 @@ import { cn } from '@/lib/utils';
 interface NavItem {
   label: string;
   href: string;
+  id: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Vision', href: '#hero' },
-  { label: 'Features', href: '#features' },
-  { label: 'Curation', href: '#testimonials' },
-  { label: 'Experience', href: '#final-cta' },
+  { label: 'Vision', href: '#hero', id: 'hero' },
+  { label: 'Features', href: '#features', id: 'features' },
+  { label: 'Curation', href: '#testimonials', id: 'testimonials' },
+  { label: 'Experience', href: '#final-cta', id: 'final-cta' },
 ];
 
 export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
+
+      // Active section detection
+      const scrollPosition = window.scrollY + 200;
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (el) {
+          const top = el.offsetTop;
+          const height = el.offsetHeight;
+          if (scrollPosition >= top && scrollPosition < top + height) {
+            setActiveSection(item.id);
+            break;
+          }
+        }
+      }
     };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -43,17 +60,17 @@ export const Navbar: React.FC = () => {
         aria-label="Main Navigation"
         className={cn(
           'mx-auto max-w-5xl pointer-events-auto rounded-full transition-all duration-300',
-          'flex items-center justify-between px-5 py-3 sm:px-6 sm:py-3.5',
+          'flex items-center justify-between px-6 py-3 sm:px-7 sm:py-3.5',
           isScrolled
-            ? 'glass-panel-elevated shadow-glass-md border-white/15 bg-surface/85'
+            ? 'glass-panel-elevated shadow-glass-md border-white/20 bg-surface/90 backdrop-blur-heavy'
             : 'bg-surface/50 backdrop-blur-md border border-white/10'
         )}
       >
-        {/* Brand Logo */}
+        {/* Brand Logo in Playfair Display with Champagne Accent */}
         <a
           href="#hero"
           onClick={(e) => scrollToSection(e, '#hero')}
-          className="group flex items-center gap-1.5 focus:outline-none"
+          className="group flex items-center gap-1.5 focus:outline-none cursor-pointer"
           aria-label="NEXORA Home"
         >
           <span className="font-heading text-xl sm:text-2xl font-bold tracking-widest text-ivory transition-colors group-hover:text-champagne">
@@ -62,18 +79,34 @@ export const Navbar: React.FC = () => {
           <span className="w-1.5 h-1.5 rounded-full bg-champagne shadow-gold-glow animate-pulse" />
         </a>
 
-        {/* Desktop Navigation Links */}
+        {/* Desktop Navigation Links with Active Indicator */}
         <div className="hidden md:flex items-center gap-8">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              onClick={(e) => scrollToSection(e, item.href)}
-              className="text-xs uppercase tracking-[0.2em] font-medium text-ivory-muted hover:text-champagne transition-colors duration-200 relative py-1"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={(e) => scrollToSection(e, item.href)}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'text-xs uppercase tracking-[0.2em] font-medium transition-all duration-200 relative py-1.5 cursor-pointer',
+                  isActive
+                    ? 'text-champagne font-semibold'
+                    : 'text-ivory-muted hover:text-ivory'
+                )}
+              >
+                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="activeNavIndicator"
+                    className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-champagne shadow-gold-glow rounded-full"
+                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                  />
+                )}
+              </a>
+            );
+          })}
         </div>
 
         {/* Desktop CTA Button */}
@@ -85,6 +118,7 @@ export const Navbar: React.FC = () => {
               const target = document.querySelector('#final-cta');
               target?.scrollIntoView({ behavior: 'smooth' });
             }}
+            className="shadow-gold-glow"
           >
             <span>Explore</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -95,7 +129,7 @@ export const Navbar: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-ivory-muted hover:text-ivory focus:outline-none rounded-lg"
+          className="md:hidden p-2 text-ivory-muted hover:text-ivory focus:outline-none rounded-lg cursor-pointer"
           aria-expanded={mobileMenuOpen}
           aria-label="Toggle navigation menu"
         >
@@ -111,7 +145,7 @@ export const Navbar: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden pointer-events-auto mt-2 mx-auto max-w-sm rounded-2xl glass-panel-elevated p-6 border border-white/15 shadow-glass-lg"
+            className="md:hidden pointer-events-auto mt-2 mx-auto max-w-sm rounded-2xl glass-panel-elevated p-6 border border-white/20 shadow-glass-lg bg-surface/95 backdrop-blur-heavy"
           >
             <div className="flex flex-col gap-4">
               {NAV_ITEMS.map((item) => (
@@ -119,7 +153,10 @@ export const Navbar: React.FC = () => {
                   key={item.label}
                   href={item.href}
                   onClick={(e) => scrollToSection(e, item.href)}
-                  className="text-sm font-medium tracking-wider text-ivory hover:text-champagne py-2 border-b border-white/5 transition-colors"
+                  className={cn(
+                    'text-sm font-medium tracking-wider py-2.5 border-b border-white/5 transition-colors cursor-pointer',
+                    activeSection === item.id ? 'text-champagne font-semibold' : 'text-ivory hover:text-champagne'
+                  )}
                 >
                   {item.label}
                 </a>
@@ -135,7 +172,7 @@ export const Navbar: React.FC = () => {
                   }}
                 >
                   <span>Experience Now</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 ml-1" />
                 </MagneticButton>
               </div>
             </div>

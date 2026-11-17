@@ -15,6 +15,21 @@
     background-color: var(--color-background);
     color: var(--color-text-primary);
     overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Restrained luxury noise texture overlay for high-end editorial grain */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 99;
+    opacity: 0.022;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   }
 
   /* Accessible high-contrast focus indicators */
@@ -51,33 +66,58 @@
     backdrop-filter: blur(12px) saturate(180%);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.25);
     border-radius: var(--radius-card);
   }
 
-  /* Elevated Glass Surface (Modals, Nav, Popovers) */
+  /* Elevated Glass Surface (Modals, Nav, Popovers, Carousel) */
   .glass-panel-elevated {
     background: rgba(27, 24, 32, 0.78);
-    backdrop-filter: blur(16px) saturate(190%);
-    -webkit-backdrop-filter: blur(16px) saturate(190%);
+    backdrop-filter: blur(18px) saturate(190%);
+    -webkit-backdrop-filter: blur(18px) saturate(190%);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-glass-md);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Feature Card Glass Formula (from Section 6 specification) */
+  .feature-card {
+    background: rgba(255, 255, 255, 0.055);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 20px 60px rgba(0, 0, 0, 0.16);
+    transition:
+      transform 250ms cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 250ms ease,
+      box-shadow 250ms ease;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(198, 163, 106, 0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 24px 70px rgba(0, 0, 0, 0.25),
+      0 0 30px rgba(198, 163, 106, 0.15);
   }
 
   /* Accent Highlight Glass Surface */
   .glass-panel-accent {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(198, 163, 106, 0.04) 100%);
-    backdrop-filter: blur(14px) saturate(180%);
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    border: 1px solid rgba(198, 163, 106, 0.28);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(198, 163, 106, 0.32);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-glass-lg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 25px 60px rgba(0, 0, 0, 0.45);
   }
 
   /* Fallback for browsers lacking backdrop-filter */
   @supports not (backdrop-filter: blur(10px)) {
     .glass-panel,
     .glass-panel-elevated,
+    .feature-card,
     .glass-panel-accent {
       background: #1B1820 !important;
       border: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -86,18 +126,18 @@
 
   /* Editorial Accent Text Gradient */
   .text-gradient-gold {
-    background: linear-gradient(135deg, #F3EEE7 0%, #D8B982 50%, #C6A36A 100%);
+    background: linear-gradient(135deg, #F3EEE7 0%, #E5D0AD 40%, #C6A36A 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   /* Ambient Blur Backgrounds */
   .ambient-glow-champagne {
-    background: radial-gradient(circle at center, rgba(198, 163, 106, 0.12) 0%, rgba(198, 163, 106, 0) 70%);
+    background: radial-gradient(circle at center, rgba(198, 163, 106, 0.14) 0%, rgba(198, 163, 106, 0) 70%);
   }
 
   .ambient-glow-plum {
-    background: radial-gradient(circle at center, rgba(48, 41, 54, 0.5) 0%, rgba(48, 41, 54, 0) 70%);
+    background: radial-gradient(circle at center, rgba(48, 41, 54, 0.55) 0%, rgba(48, 41, 54, 0) 70%);
   }
 }
 
