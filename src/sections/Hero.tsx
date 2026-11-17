@@ -10,9 +10,9 @@ const GlassCenterpiece3D = React.lazy(() =>
 
 // Fallback loader for 3D container
 const CenterpieceLoader: React.FC = () => (
-  <div className="relative w-full h-[380px] sm:h-[460px] md:h-[540px] lg:h-[600px] flex items-center justify-center">
-    <div className="w-64 h-64 rounded-full border border-champagne/20 animate-pulse-subtle" />
-    <div className="w-48 h-48 rounded-full border border-dashed border-champagne/30 animate-[spin_20s_linear_infinite]" />
+  <div className="relative w-full h-[440px] sm:h-[500px] md:h-[560px] lg:h-[620px] flex items-center justify-center">
+    <div className="w-56 h-56 rounded-full border border-champagne/20 animate-pulse-subtle" />
+    <div className="w-40 h-40 rounded-full border border-dashed border-champagne/30 animate-[spin_20s_linear_infinite]" />
   </div>
 );
 
@@ -110,7 +110,7 @@ export const Hero: React.FC = () => {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          className="w-full lg:w-1/2 flex items-center justify-center relative min-h-[380px] sm:min-h-[460px] md:min-h-[540px]"
+          className="w-full lg:w-1/2 flex items-center justify-center relative min-h-[440px] sm:min-h-[500px] md:min-h-[560px] lg:min-h-[620px] overflow-visible"
         >
           <Suspense fallback={<CenterpieceLoader />}>
             <GlassCenterpiece3D />
